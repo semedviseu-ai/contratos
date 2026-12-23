@@ -715,7 +715,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 </script>
 <script>'use strict';
 /* Gerador de Contratos — SEMED Viseu (100% offline) */
-const APP_VERSAO='2026.12.23-1';
+const APP_VERSAO='2026.12.23-2';
 const URL_PADRAO='https://script.google.com/macros/s/AKfycbyvxZFWxU69CPv66wHtDU5b0W1dyyNSZiDY54lX-WbNsva2skvNhd9ZgjtZox7EBgR6/exec';
 const LS='semed_contratos_v1';
 const $=(s,r=document)=>r.querySelector(s);
@@ -1520,19 +1520,32 @@ function rowHTML(p,ix){
    '<td class="act"><button class="x" data-a="ver" title="Visualizar contrato">👁</button><button class="x" data-a="imp" title="Imprimir / PDF deste contrato">🖨</button><button class="x" data-a="dup" title="Duplicar">⧉</button><button class="x r" data-a="del" title="Excluir">✕</button></td></tr>';
 }
 let gridTimer=null;
+let GRID_TOK=0,GRID_PEND=false,GRID_CB=[];
+function aoFimGrid(fn){GRID_PEND?GRID_CB.push(fn):fn()}
+function fimGrid(){GRID_PEND=false;GRID_CB.splice(0).forEach(f=>{try{f()}catch(e){}})}
 function renderGrid(adiar){
   if(adiar){clearTimeout(gridTimer);gridTimer=setTimeout(()=>renderGrid(),250);return}
   atualizaFiltros();
   LISTA_VIS=filtrar();
   const ix=indices(),MAX=800,vis=LISTA_VIS.slice(0,MAX);
-  $('#tbody').innerHTML=vis.map(p=>rowHTML(p,ix)).join('');
+  /* desenha as primeiras linhas na hora e o resto em lotes, para a tela não travar */
+  const tok=++GRID_TOK,PRIM=60,LOTE=100;GRID_PEND=true;
+  $('#tbody').innerHTML=vis.slice(0,PRIM).map(p=>rowHTML(p,ix)).join('');
+  const resto=function(i){
+    if(tok!==GRID_TOK)return;
+    if(i>=vis.length){fimGrid();return}
+    $('#tbody').insertAdjacentHTML('beforeend',vis.slice(i,i+LOTE).map(p=>rowHTML(p,ix)).join(''));
+    if(i+LOTE>=vis.length){const ca=$('#chk-all');if(ca)ca.checked=vis.length>0&&vis.every(p=>SEL.has(p.id))}
+    setTimeout(()=>resto(i+LOTE),0);
+  };
+  setTimeout(()=>resto(PRIM),0);
   ajustaColunas(vis);contador();
   $('#grid-vazio').hidden=S.pessoas.length>0;$('#gridwrap').hidden=!S.pessoas.length;
   $('#chk-all').checked=vis.length>0&&vis.every(p=>SEL.has(p.id));
   let dl=$('#dl-all');if(!dl){dl=document.createElement('div');dl.id='dl-all';document.body.appendChild(dl)}
   const un=f=>[...new Set(S.pessoas.map(p=>p[f]).filter(Boolean).concat(f==='escola'?S.escolas.map(e=>e.nome):[]))].sort();
   dl.innerHTML='<datalist id="dl-funcao">'+un('funcao').map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist><datalist id="dl-escola">'+un('escola').map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist><datalist id="dl-local">'+LOCAIS_SEDE.map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist><datalist id="dl-polo">'+S.polos.map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist><datalist id="dl-carga">'+un('carga').map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist>';
-  badgeConf();
+  setTimeout(badgeConf,0);
 }
 let _cv=null;
 function larguraTxt(t,fonte){_cv=_cv||document.createElement('canvas').getContext('2d');_cv.font=fonte;return _cv.measureText(t).width}
@@ -1612,7 +1625,7 @@ function iniciarGrid(){
     const maxNr=Math.max(0,...S.pessoas.map(p=>parseInt(p.nr)||0));
     S.prox=Math.max(S.prox,maxNr+1);
     S.pessoas.push(pessoaNova({nr:String(S.prox++),mod:Date.now()}));salvar();renderGrid();
-    const gw=$('#gridwrap');gw.scrollTop=gw.scrollHeight;
+    const gw=$('#gridwrap');aoFimGrid(()=>{gw.scrollTop=gw.scrollHeight});
   };
   $('#btn-limpa-datas').onclick=()=>{
     if(!S.pessoas.some(p=>p.inicio||p.termino||p.dataAss)){aviso('Ninguém tem data individual: todos já seguem a data padrão.');return}
