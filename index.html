@@ -205,6 +205,76 @@ details summary{cursor:pointer;color:var(--verde2)}
  #printRoot .folha{margin:0;box-shadow:none;break-after:page;page-break-after:always}
  #printRoot .folha:last-child{break-after:auto;page-break-after:auto}
 }
+
+.tabscroll{display:contents}
+/* ===== CELULAR / TELA PEQUENA (o computador não muda) ===== */
+@media(max-width:760px){
+  body{font-size:15px}
+  .logoband{padding:6px 12px}.logoband img{height:38px}
+  .appbar{padding:6px 8px 0}
+  .appbar h1{display:none}
+  .tabs{flex-wrap:wrap;gap:3px}
+  .tabscroll{display:flex;flex:1 1 100%;gap:3px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabscroll::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;white-space:nowrap;padding:10px 12px;font-size:14px}
+  .tabs .chip{margin-left:0!important;margin-top:4px;margin-bottom:4px;font-size:12px}
+  .tabs #bkchip{margin-right:4px!important}
+  main{padding:10px 10px 40px}
+  main input,main select,main textarea,dialog input,dialog select,dialog textarea{font-size:16px}
+  .btn{padding:9px 13px}
+  .bar{gap:6px}
+  .bar>input[type=text],.bar>select{flex:1 1 150px;min-width:0!important;max-width:100%}
+  .card{padding:12px}
+  label.chk{display:block}
+  label.chk input[type=radio],label.chk input[type=checkbox]{margin-right:6px;vertical-align:middle}
+  label.chk input[type=text],label.chk input[type=number]{width:90px}
+  main table.tb{display:block;overflow-x:auto;max-width:100%}
+  dialog{padding:14px;max-width:96vw}
+  .previewpane{position:static;max-height:none}
+  /* lista de contratados em cartões */
+  #gridwrap{max-height:none;overflow:visible;border:0;background:transparent}
+  #grid{display:block;width:100%!important}
+  #grid thead,#cg{display:none}
+  #grid tbody{display:block}
+  #grid tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;background:#fff;border:1px solid var(--borda);border-radius:10px;margin:0 0 10px;padding:10px}
+  #grid tr.sel{border-color:var(--verde);box-shadow:0 0 0 2px var(--verde-claro)}
+  #grid td{display:block;padding:0;border:0;min-width:0;max-width:100%}
+  #grid td input[type=text],#grid td select{width:100%;min-height:38px}
+  #grid td::before{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-bottom:2px}
+  #grid td:nth-child(1),#grid td:nth-child(2){order:1;display:flex;align-items:center;gap:6px}
+  #grid td:nth-child(1) input,#grid td:nth-child(2) input{width:22px!important;height:22px}
+  #grid td:nth-child(1)::after{content:"selecionar"}
+  #grid td:nth-child(2)::after{content:"permanência"}
+  #grid td:nth-child(3),#grid td:nth-child(4){order:2}
+  #grid td:nth-child(5){order:3;grid-column:1/-1}
+  #grid td:nth-child(6){order:4;grid-column:1/-1}
+  #grid td:nth-child(10){order:5;grid-column:1/-1}
+  #grid tr::after{content:"Ver mais dados ▾";order:6;grid-column:1/-1;text-align:center;color:var(--verde2);font-weight:600;padding:8px 0 2px;border-top:1px dashed var(--borda);margin-top:2px}
+  #grid tr.aberto::after{content:"Mostrar menos ▴"}
+  #grid td:nth-child(n+7):nth-child(-n+9),#grid td:nth-child(n+11):nth-child(-n+18){order:7;display:none}
+  #grid tr.aberto td:nth-child(n+7):nth-child(-n+9),#grid tr.aberto td:nth-child(n+11):nth-child(-n+18){display:block}
+  #grid td:nth-child(9),#grid td:nth-child(13),#grid td:nth-child(18){grid-column:1/-1}
+  #grid td:nth-child(19){order:8;grid-column:1/-1}
+  #grid td:nth-child(20){order:9;grid-column:1/-1;display:flex;gap:8px}
+  #grid td.act .x{min-width:44px;min-height:40px;font-size:16px}
+  #grid td.act .warn{display:inline-block;padding:6px 0}
+#grid td:nth-child(3)::before{content:"Nº"}
+#grid td:nth-child(4)::before{content:"Tipo"}
+#grid td:nth-child(5)::before{content:"Nome"}
+#grid td:nth-child(6)::before{content:"Função"}
+#grid td:nth-child(7)::before{content:"RG"}
+#grid td:nth-child(8)::before{content:"CPF"}
+#grid td:nth-child(9)::before{content:"Endereço"}
+#grid td:nth-child(10)::before{content:"Escola / órgão"}
+#grid td:nth-child(11)::before{content:"Localidade"}
+#grid td:nth-child(12)::before{content:"Polo"}
+#grid td:nth-child(13)::before{content:"Carga horária"}
+#grid td:nth-child(14)::before{content:"Início"}
+#grid td:nth-child(15)::before{content:"Término"}
+#grid td:nth-child(16)::before{content:"Assinatura"}
+#grid td:nth-child(17)::before{content:"Valor"}
+#grid td:nth-child(18)::before{content:"Dotação"}
+}
 </style>
 </head>
 <body>
@@ -715,7 +785,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 </script>
 <script>'use strict';
 /* Gerador de Contratos — SEMED Viseu (100% offline) */
-const APP_VERSAO='2026.12.23-2';
+const APP_VERSAO='2026.12.23-3';
 const URL_PADRAO='https://script.google.com/macros/s/AKfycbyvxZFWxU69CPv66wHtDU5b0W1dyyNSZiDY54lX-WbNsva2skvNhd9ZgjtZox7EBgR6/exec';
 const LS='semed_contratos_v1';
 const $=(s,r=document)=>r.querySelector(s);
@@ -1385,6 +1455,7 @@ function setPath(o,p,v){const ks=p.split('.');const l=ks.pop();const t=ks.reduce
 function irTab(t){
   TAB=t;
   $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  try{if(MOVEL()){const on=$('.tab.on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'})}}catch(e){}
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
   if(t==='contratados')renderGrid();
   if(t==='modelo'){renderModelo();renderPreview()}
@@ -1610,6 +1681,7 @@ function iniciarGrid(){
     if(f!=='_sel'&&f!=='perm')atualizaLinha(el.closest('tr'),p);
   });
   tb.addEventListener('click',e=>{
+    if(e.target.tagName==='TR'&&MOVEL()){e.target.classList.toggle('aberto');return}
     const b=e.target.closest('[data-a]');if(!b)return;
     const p=S.pessoas.find(x=>x.id===b.closest('tr').dataset.id);if(!p)return;
     const a=b.dataset.a;
@@ -2097,6 +2169,7 @@ function iniciarModelo(){
   const passo=d=>{const i=S.pessoas.findIndex(p=>p.id===PV_ID),j=Math.max(0,Math.min(S.pessoas.length-1,i+d));if(S.pessoas[j]){PV_ID=S.pessoas[j].id;renderPreview()}};
   $('#pv-prev').onclick=()=>passo(-1);$('#pv-next').onclick=()=>passo(1);
   $('#pv-zoom').oninput=e=>{$('#pv-body').style.zoom=e.target.value/100};
+  if(MOVEL()){const z=Math.max(.25,Math.min(.6,(innerWidth-44)/800));$('#pv-zoom').min=20;$('#pv-zoom').value=Math.round(z*100);$('#pv-body').style.zoom=z}
   $('#cd-cancel').onclick=()=>$('#dlgCond').close();
   $('#cd-rem').onclick=()=>{COND_ALVO.cond=null;$('#dlgCond').close();salvar();renderModelo();agendaPrev()};
   $('#cd-ok').onclick=()=>{
@@ -2754,8 +2827,10 @@ function iniciarLogin(){
   if(exigeLogin()&&!sessaoValida()){SESS=null;guardaSessao();mostrarGate()}
   else{chipsUsuario();if(SESS&&redeLigada()&&S.sync.auto)setTimeout(()=>sincronizar(false),1500)}
 }
+const MOVEL=()=>window.matchMedia&&matchMedia('(max-width:760px)').matches;
 function iniciar(){
   carregar();ligarCfg();
+  (function(){const t=$('.tabs');if(!t||t.querySelector('.tabscroll'))return;const w=document.createElement('div');w.className='tabscroll';[...t.querySelectorAll('.tab')].forEach(b=>w.appendChild(b));t.insertBefore(w,t.firstChild)})();
   $$('.tab').forEach(b=>b.onclick=()=>irTab(b.dataset.tab));
   iniciarGrid();iniciarImport();iniciarMassa();iniciarConf();iniciarModelo();iniciarParam();iniciarEmitir();iniciarBackup();iniciarRelat();iniciarEscolas();iniciarSync();iniciarRede();iniciarAtualiz();iniciarLogin();
   $('#btn-xlsx').onclick=()=>{if(!S.pessoas.length){aviso('Não há contratados para exportar.');return}exportarXlsx()};
