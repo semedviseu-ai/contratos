@@ -288,6 +288,27 @@ details summary{cursor:pointer;color:var(--verde2)}
 td.falta{color:var(--alerta);font-weight:700}
 .x .bd{display:inline-block;background:var(--verde);color:#fff;border-radius:9px;font-size:10px;padding:0 5px;margin-left:2px;vertical-align:top}
 @media(max-width:760px){.docs-cols{grid-template-columns:1fr}}
+
+/* scanner */
+dialog.scan{padding:0;border:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;background:#000;margin:0;overflow:hidden}
+dialog.scan::backdrop{background:#000}
+.sc-vw{position:absolute;inset:0}
+#sc-v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#sc-o{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sc-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s}
+#sc-flash.on{opacity:.85;transition:none}
+.sc-top{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:linear-gradient(#000a,#0000);color:#fff;font-size:14px}
+.sc-top button{background:#1b7a43;color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:700;font-size:15px}
+.sc-msg{position:absolute;left:12px;right:12px;bottom:128px;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 4px #000;font-size:15px}
+.sc-msg[data-c=ok]{color:#8dffa8}
+.sc-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:14px 8px 22px;background:linear-gradient(#0000,#000c);color:#fff}
+.sc-ck{font-size:12px;text-align:center;line-height:1.2}
+.sc-ck input{width:22px;height:22px;display:block;margin:0 auto 2px}
+.sc-shutter{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#e8eee9;box-shadow:0 0 0 3px #0006}
+.sc-shutter:active{background:#9bd}
+.sc-cnt{font-size:12px;text-align:center}.sc-cnt b{font-size:24px}
+.sc-b{background:#fff2;color:#fff;border:1px solid #fff6;border-radius:12px;min-width:56px;min-height:56px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sc-b small{font-size:10px}.sc-b.on{background:#ffd33d;color:#000}
 </style>
 </head>
 <body>
@@ -771,6 +792,10 @@ td.falta{color:var(--alerta);font-weight:700}
   <input type="file" id="dd-f-arq" accept="image/*,application/pdf" multiple hidden>
   <div class="bar" style="margin-top:10px"><label class="chk"><input type="checkbox" id="dd-real"> Realçar contraste (documento apagado)</label><span class="sp"></span><button class="btn" id="dd-fechar">Fechar</button></div>
 </dialog>
+<dialog id="dlgScan" class="scan"><div class="sc-vw"><video id="sc-v" playsinline muted autoplay></video><canvas id="sc-o"></canvas><div id="sc-flash"></div>
+  <div class="sc-top"><span id="sc-tit"></span><button type="button" id="sc-x">✔ Concluir</button></div>
+  <div class="sc-msg" id="sc-msg"></div>
+  <div class="sc-bar"><label class="sc-ck"><input type="checkbox" id="sc-auto" checked> Disparo<br>automático</label><button type="button" id="sc-luz" class="sc-b" hidden>🔦</button><button type="button" id="sc-shot" class="sc-shutter" aria-label="Tirar foto"></button><div class="sc-cnt"><b id="sc-n">0</b><br>página(s)</div><button type="button" id="sc-simples" class="sc-b" title="Câmera comum do celular">📷<small>comum</small></button></div></div></dialog>
 <dialog id="dlgProg"><h3 id="pg-tit">Preparando…</h3><div class="prog"><i id="pg-bar"></i></div><div class="note" id="pg-txt"></div></dialog>
 <dialog id="dlgSeq"><h3>Um a um, em sequência</h3>
   <p class="note">Para cada contratado abre a janela de impressão já com o nome do arquivo sugerido. Imprima ou salve o PDF e continue.</p>
@@ -873,7 +898,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 </script>
 <script>'use strict';
 /* Gerador de Contratos — SEMED Viseu (100% offline) */
-const APP_VERSAO='2026.12.28-2';
+const APP_VERSAO='2026.12.28-4';
 const URL_PADRAO='https://script.google.com/macros/s/AKfycbyvxZFWxU69CPv66wHtDU5b0W1dyyNSZiDY54lX-WbNsva2skvNhd9ZgjtZox7EBgR6/exec';
 const LS='semed_contratos_v1';
 const $=(s,r=document)=>r.querySelector(s);
@@ -3051,7 +3076,7 @@ function iniciarDocsJanela(){
   const fc=$('#dd-f-cam'),fa=$('#dd-f-arq');let alvo='DOC';
   $('#dlgDocs').addEventListener('click',async e=>{
     const c=e.target.closest('[data-cam]'),a=e.target.closest('[data-arq]');
-    if(c){alvo=c.dataset.cam;fc.value='';fc.click();return}
+    if(c){alvo=c.dataset.cam;if(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){abrirScanner(alvo)}else{fc.value='';fc.click()}return}
     if(a){alvo=a.dataset.arq;fa.value='';fa.click();return}
     const b=e.target.closest('[data-d]');if(!b||!DD_P)return;
     const it=b.closest('.doc-it'),m=DOCDB.meta.find(x=>x.id===it.dataset.id);if(!m)return;
@@ -3356,12 +3381,196 @@ function iniciarDocsSync(){
 }
 function docsEscopoDocs(){const r=[];docsEscopo().forEach(p=>docsDe(p).forEach(m=>r.push(m)));return r}
 
+/* ---- scanner de documentos pela câmera: visor ao vivo, moldura automática e disparo automático ---- */
+const SC={quad:null,stream:null,lista:'DOC',timer:null,ant:null,box:null,estavel:0,armado:true,n:0,ocupado:false,track:null,luz:false};
+function scMsg(t,cor){const e=$('#sc-msg');e.textContent=t||'';e.dataset.c=cor||''}
+async function abrirScanner(lista){
+  SC.lista=lista;SC.n=0;SC.box=null;SC.ant=null;SC.estavel=0;SC.armado=true;
+  $('#sc-tit').textContent='Escaneando: '+(lista==='DOC'?'DOC':'CERTIDÕES')+' · '+(DD_P?DD_P.nome:'');
+  $('#sc-n').textContent='0';scMsg('Abrindo a câmera…');
+  $('#dlgScan').showModal();
+  try{
+    SC.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}}});
+  }catch(e){
+    $('#dlgScan').close();
+    aviso('Não consegui abrir a câmera ('+(e.name==='NotAllowedError'?'permissão negada: libere a câmera para este site nas configurações do navegador':e.message)+'). Vou abrir a câmera comum do celular.');
+    const fc=$('#dd-f-cam');fc.value='';fc.click();return;
+  }
+  const v=$('#sc-v');v.srcObject=SC.stream;await v.play().catch(()=>{});
+  SC.track=SC.stream.getVideoTracks()[0];
+  let luz=false;try{luz=!!(SC.track.getCapabilities&&SC.track.getCapabilities().torch)}catch(e){}
+  $('#sc-luz').hidden=!luz;SC.luz=false;$('#sc-luz').classList.remove('on');
+  try{const c=SC.track.getCapabilities();if(c.focusMode&&c.focusMode.includes('continuous'))await SC.track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+  scMsg('Aponte para o documento sobre uma superfície escura');
+  clearInterval(SC.timer);SC.timer=setInterval(scQuadro,180);
+}
+function scFechar(){
+  clearInterval(SC.timer);SC.timer=null;
+  if(SC.stream)SC.stream.getTracks().forEach(t=>t.stop());SC.stream=null;SC.track=null;
+  const v=$('#sc-v');v.srcObject=null;
+  if($('#dlgScan').open)$('#dlgScan').close();
+  if(SC.n&&DD_P){renderDocsJanela();docsPainel();docsAgendar()}
+}
+/* acha a folha: região clara e grande, que fica parada */
+const SCW=120;let scCv=null;
+function scQuadro(){
+  const v=$('#sc-v');if(!v.videoWidth||SC.ocupado)return;
+  const w=SCW,h=Math.round(SCW*v.videoHeight/v.videoWidth);
+  if(!scCv){scCv=document.createElement('canvas')}scCv.width=w;scCv.height=h;
+  const cx=scCv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
+  const d=cx.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++)g[i]=(d[i*4]*77+d[i*4+1]*151+d[i*4+2]*28)>>8;
+  /* movimento em relação ao quadro anterior */
+  let mov=0;if(SC.ant&&SC.ant.length===g.length){let s=0;for(let i=0;i<g.length;i+=3)s+=Math.abs(g[i]-SC.ant[i]);mov=s/(g.length/3)}else mov=99;
+  SC.ant=g;
+  /* limiar de Otsu */
+  const hist=new Array(256).fill(0);g.forEach(x=>hist[x]++);
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sb=0,wb=0,mx=0,th=128;const tot=g.length;
+  for(let i=0;i<256;i++){wb+=hist[i];if(!wb)continue;const wf=tot-wb;if(!wf)break;sb+=i*hist[i];const mb=sb/wb,mf=(sum-sb)/wf,vr=wb*wf*(mb-mf)*(mb-mf);if(vr>mx){mx=vr;th=i}}
+  { /* limiar mais baixo: inclui a borda e a sombra do papel */
+    let s1=0,n1=0,s2=0,n2=0;for(let i=0;i<g.length;i++){if(g[i]>th){s1+=g[i];n1++}else{s2+=g[i];n2++}}
+    if(n1&&n2)th=Math.round(s2/n2+0.25*(s1/n1-s2/n2));
+  }
+  /* projeções das linhas e colunas claras */
+  const lin=new Float32Array(h),col=new Float32Array(w);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(g[y*w+x]>th){lin[y]++;col[x]++}
+  const seg=(arr,n,lim)=>{ /* trechos claros; junta os separados por pequenas falhas (linhas de texto) */
+    const T=[];let ini=-1;for(let i=0;i<=n;i++){const ok=i<n&&arr[i]>=lim;if(ok&&ini<0)ini=i;if(!ok&&ini>=0){T.push([ini,i]);ini=-1}}
+    const M=[];T.forEach(t=>{const u=M[M.length-1];if(u&&t[0]-u[1]<=n*0.12)u[1]=t[1];else M.push(t.slice())});
+    let b=null;M.forEach(t=>{if(!b||t[1]-t[0]>b[1]-b[0])b=t});return b};
+  const ry=seg(lin,h,w*0.3),rx=seg(col,w,h*0.3);
+  let box=null,ok=false;
+  if(ry&&rx){
+    box={x0:rx[0]/w,x1:rx[1]/w,y0:ry[0]/h,y1:ry[1]/h};
+    const area=(box.x1-box.x0)*(box.y1-box.y0);
+    let cl=0,n=0;for(let y=ry[0];y<ry[1];y++)for(let x=rx[0];x<rx[1];x++){n++;if(g[y*w+x]>th)cl++}
+    const fill=n?cl/n:0,contr=mx>0;
+    ok=area>0.22&&area<0.97&&fill>0.6&&(mb2(g,th)>35);
+  }
+  function mb2(a,t){let s1=0,n1=0,s2=0,n2=0;for(let i=0;i<a.length;i++){if(a[i]>t){s1+=a[i];n1++}else{s2+=a[i];n2++}}return n1&&n2?s1/n1-s2/n2:0}
+  /* estabilidade da moldura */
+  let parado=mov<5;
+  if(ok&&SC.box){const dd=Math.abs(box.x0-SC.box.x0)+Math.abs(box.x1-SC.box.x1)+Math.abs(box.y0-SC.box.y0)+Math.abs(box.y1-SC.box.y1);if(dd>0.06)parado=false}
+  SC.box=ok?box:null;SC.quad=ok?scCantos(g,w,h,th,box):null;
+  if(!ok){SC.estavel=0;if(!SC.armado&&mov>8)SC.armado=true}
+  else if(!SC.armado){ if(mov>9){SC.armado=true} ; SC.estavel=0}
+  else if(parado)SC.estavel++;else SC.estavel=0;
+  const auto=$('#sc-auto').checked,alvo=6; /* ~1 s parado */
+  if(!ok)scMsg(SC.armado?'Procurando o documento… use fundo escuro e boa luz':'Troque a página',''),0;
+  else if(!SC.armado)scMsg('✔ Capturada. Troque a página para a próxima','ok');
+  else if(auto)scMsg(SC.estavel>=2?'Segure firme… '+Math.max(0,alvo-SC.estavel):'Documento encontrado. Segure parado','ok');
+  else scMsg('Documento encontrado. Toque no botão','ok');
+  scDesenha(ok?box:null,auto&&SC.armado?SC.estavel/alvo:0,SC.quad);
+  if(ok&&auto&&SC.armado&&SC.estavel>=alvo)scCapturar(true);
+}
+function scDesenha(box,prog,quad){
+  const v=$('#sc-v'),c=$('#sc-o'),r=v.getBoundingClientRect();
+  if(c.width!==r.width||c.height!==r.height){c.width=r.width;c.height=r.height}
+  const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+  if(!box)return;
+  const k=Math.min(c.width/v.videoWidth,c.height/v.videoHeight),ow=(c.width-v.videoWidth*k)/2,oh=(c.height-v.videoHeight*k)/2;
+  const P=quad?quad.map(q=>[ow+q[0]*v.videoWidth*k,oh+q[1]*v.videoHeight*k]):[[ow+box.x0*v.videoWidth*k,oh+box.y0*v.videoHeight*k],[ow+box.x1*v.videoWidth*k,oh+box.y0*v.videoHeight*k],[ow+box.x1*v.videoWidth*k,oh+box.y1*v.videoHeight*k],[ow+box.x0*v.videoWidth*k,oh+box.y1*v.videoHeight*k]];
+  const trilha=()=>{x.beginPath();P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()};
+  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,c.width,c.height);
+  x.save();trilha();x.globalCompositeOperation='destination-out';x.fill();x.restore();
+  x.lineWidth=4;x.lineJoin='round';x.strokeStyle=prog>0.3?'#34d058':'#ffd33d';trilha();x.stroke();
+  const X0=Math.min(...P.map(q=>q[0])),X1=Math.max(...P.map(q=>q[0])),Y1=Math.max(...P.map(q=>q[1]));
+  if(prog>0){x.fillStyle='#34d058';x.fillRect(X0,Y1+6,(X1-X0)*Math.min(1,prog),6)}
+}
+
+/* cantos da folha: pontos claros mais extremos nas diagonais (serve para folha inclinada) */
+function scCantos(g,w,h,th,box){
+  const ex=(box.x1-box.x0)*0.3,ey=(box.y1-box.y0)*0.3; /* a folha inclinada passa um pouco da caixa */
+  const xa=Math.max(0,Math.floor((box.x0-ex)*w)),xb=Math.min(w,Math.ceil((box.x1+ex)*w)),ya=Math.max(0,Math.floor((box.y0-ey)*h)),yb=Math.min(h,Math.ceil((box.y1+ey)*h));
+  let tl=[0,1e9],tr=[0,-1e9],br=[0,-1e9],bl=[0,1e9],P=[[0,0],[0,0],[0,0],[0,0]];
+  let a=1e9,b=-1e9,c=-1e9,d=1e9;
+  for(let y=ya;y<yb;y++)for(let x=xa;x<xb;x++){
+    if(g[y*w+x]<=th)continue;
+    /* ignora pontos isolados: exige vizinho claro à direita e abaixo */
+    if(x+1<w&&g[y*w+x+1]<=th)continue;if(y+1<h&&g[(y+1)*w+x]<=th)continue;
+    const s1=x+y,s2=x-y;
+    if(s1<a){a=s1;P[0]=[x,y]}if(s2>b){b=s2;P[1]=[x,y]}if(s1>c){c=s1;P[2]=[x,y]}if(s2<d){d=s2;P[3]=[x,y]}
+  }
+  const q=P.map(p=>[(p[0]+.5)/w,(p[1]+.5)/h]);
+  const ar=Math.abs(q.reduce((s,p,i)=>{const n=q[(i+1)%4];return s+(p[0]*n[1]-n[0]*p[1])},0))/2;
+  const bb=(box.x1-box.x0)*(box.y1-box.y0);
+  /* canto fora de ordem ou quadrilátero muito pequeno: usa só o retângulo */
+  if(!(ar>0.55*bb))return null;
+  return q;
+}
+/* perspectiva: resolve a homografia (retângulo de saída -> quadrilátero da imagem) */
+function scHomografia(dst,src){
+  const A=[],B=[];
+  for(let i=0;i<4;i++){const[x,y]=dst[i],[u,v]=src[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v)}
+  const n=8;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[B[i],B[m]]=[B[m],B[i]];
+    for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];B[r]-=f*B[i]}}
+  const X=new Array(n);for(let i=n-1;i>=0;i--){let s=B[i];for(let c=i+1;c<n;c++)s-=A[i][c]*X[c];X[i]=s/A[i][i]}
+  return X;
+}
+function scEndireita(vid,quad){
+  const W=vid.videoWidth,H=vid.videoHeight,Q=quad.map(q=>[q[0]*W,q[1]*H]);
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let ow=(dist(Q[0],Q[1])+dist(Q[3],Q[2]))/2,oh=(dist(Q[0],Q[3])+dist(Q[1],Q[2]))/2;
+  const k=Math.min(1,2200/Math.max(ow,oh));ow=Math.max(50,Math.round(ow*k));oh=Math.max(50,Math.round(oh*k));
+  const src=document.createElement('canvas');src.width=W;src.height=H;const sx=src.getContext('2d',{willReadFrequently:true});sx.drawImage(vid,0,0);
+  const sd=sx.getImageData(0,0,W,H).data;
+  const hm=scHomografia([[0,0],[ow,0],[ow,oh],[0,oh]],Q);
+  const out=document.createElement('canvas');out.width=ow;out.height=oh;const ox=out.getContext('2d'),od=ox.createImageData(ow,oh),o=od.data;
+  for(let y=0;y<oh;y++)for(let x=0;x<ow;x++){
+    const dn=hm[6]*x+hm[7]*y+1,u=(hm[0]*x+hm[1]*y+hm[2])/dn,v=(hm[3]*x+hm[4]*y+hm[5])/dn;
+    const x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0,i=(y*ow+x)*4;
+    if(x0<0||y0<0||x0>=W-1||y0>=H-1){const cx=Math.min(W-1,Math.max(0,x0)),cy=Math.min(H-1,Math.max(0,y0)),j=(cy*W+cx)*4;o[i]=sd[j];o[i+1]=sd[j+1];o[i+2]=sd[j+2];o[i+3]=255;continue}
+    const j=(y0*W+x0)*4,j2=j+4,j3=j+W*4,j4=j3+4;
+    for(let c=0;c<3;c++)o[i+c]=(sd[j+c]*(1-fx)+sd[j2+c]*fx)*(1-fy)+(sd[j3+c]*(1-fx)+sd[j4+c]*fx)*fy;
+    o[i+3]=255;
+  }
+  src.width=src.height=1;
+  scBrancos(o);ox.putImageData(od,0,0);return out;
+}
+/* ajusta o branco do papel (compensa luz fraca/amarelada) sem estourar fotos */
+function scBrancos(o){
+  const hist=new Uint32Array(256);let n=0;
+  for(let i=0;i<o.length;i+=16){hist[(o[i]*77+o[i+1]*151+o[i+2]*28)>>8]++;n++}
+  let acc=0,p=0;for(;p<256;p++){acc+=hist[p];if(acc>=n*0.82)break}
+  if(p<70||p>238)return;
+  const g=Math.min(1.9,242/p);
+  for(let i=0;i<o.length;i+=4){o[i]=Math.min(255,o[i]*g);o[i+1]=Math.min(255,o[i+1]*g);o[i+2]=Math.min(255,o[i+2]*g)}
+}
+async function scCapturar(auto){
+  if(SC.ocupado||!SC.stream)return;SC.ocupado=true;
+  try{
+    const v=$('#sc-v'),W=v.videoWidth,H=v.videoHeight,b=SC.box;
+    let c;
+    if(SC.quad){c=scEndireita(v,SC.quad)}
+    else{
+      let sx=0,sy=0,sw=W,sh=H;
+      if(b){const m=0.012;sx=Math.max(0,(b.x0-m)*W);sy=Math.max(0,(b.y0-m)*H);sw=Math.min(W-sx,(b.x1-b.x0+2*m)*W);sh=Math.min(H-sy,(b.y1-b.y0+2*m)*H)}
+      c=document.createElement('canvas');c.width=Math.round(sw);c.height=Math.round(sh);
+      c.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+    }
+    const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.9));c.width=c.height=1;
+    const fl=$('#sc-flash');fl.classList.add('on');setTimeout(()=>fl.classList.remove('on'),160);
+    try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+    const r=await docAdicionar(DD_P,SC.lista,blob,$('#dd-real').checked);
+    if(r==='ok'){SC.n++;$('#sc-n').textContent=String(SC.n)}else scMsg('Essa página já estava na lista','');
+    SC.armado=false;SC.estavel=0;
+  }catch(e){scMsg('Erro: '+e.message)}
+  finally{SC.ocupado=false}
+}
+function iniciarScanner(){
+  $('#sc-shot').onclick=()=>scCapturar(false);
+  $('#sc-x').onclick=scFechar;
+  $('#dlgScan').addEventListener('cancel',e=>{e.preventDefault();scFechar()});
+  $('#sc-simples').onclick=()=>{scFechar();const fc=$('#dd-f-cam');fc.value='';fc.click()};
+  $('#sc-luz').onclick=async()=>{try{SC.luz=!SC.luz;await SC.track.applyConstraints({advanced:[{torch:SC.luz}]});$('#sc-luz').classList.toggle('on',SC.luz)}catch(e){SC.luz=false}};
+}
+
 const MOVEL=()=>window.matchMedia&&matchMedia('(max-width:760px)').matches;
 function iniciar(){
   carregar();ligarCfg();
   (function(){const t=$('.tabs');if(!t||t.querySelector('.tabscroll'))return;const w=document.createElement('div');w.className='tabscroll';[...t.querySelectorAll('.tab')].forEach(b=>w.appendChild(b));t.insertBefore(w,t.firstChild)})();
   $$('.tab').forEach(b=>b.onclick=()=>irTab(b.dataset.tab));
-  iniciarGrid();iniciarImport();iniciarMassa();iniciarConf();iniciarModelo();iniciarParam();iniciarEmitir();iniciarBackup();iniciarRelat();iniciarEscolas();iniciarSync();iniciarRede();iniciarDocs();iniciarDocsSync();iniciarAtualiz();iniciarLogin();
+  iniciarGrid();iniciarImport();iniciarMassa();iniciarConf();iniciarModelo();iniciarParam();iniciarEmitir();iniciarBackup();iniciarRelat();iniciarEscolas();iniciarSync();iniciarRede();iniciarDocs();iniciarDocsSync();iniciarScanner();iniciarAtualiz();iniciarLogin();
   $('#btn-xlsx').onclick=()=>{if(!S.pessoas.length){aviso('Não há contratados para exportar.');return}exportarXlsx()};
   $('#man-campos').innerHTML=CAMPOS_DOC.map(([t,ks])=>'<b>'+t+':</b> '+ks.map(k=>'<code>{{'+k+'}}</code>').join(' ')).join('<br>')+'<br><b>Formatação:</b> <code>**negrito**</code> · <code>{{nome|up}}</code> (maiúsculas) · <code>{{funcao|low}}</code> (minúsculas)';
   garantirMedidor();renderGrid();$('#savestat').textContent='pronto';
