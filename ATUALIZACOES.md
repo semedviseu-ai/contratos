@@ -2,6 +2,10 @@
 
 Toda conversa anota aqui ao terminar. Regras em `CLAUDE.md`.
 
+## 29/12/2026 14:20 · 2026.12.29-2 · computador novo não mexe na configuração de todos
+- Na primeira sincronização, o computador recebe modelo, valores, dotações e escolas da planilha, sem perguntar. Antes, clicar em Cancelar na pergunta enviava a configuração em branco para todos.
+- **Não desfazer.** O Apps Script e a planilha não mudaram.
+
 ## 29/12/2026 11:26 · 2026.12.29-1 · listas de sugestão no celular
 - As listas de sugestão (nome da escola, função, local, polo) não apareciam em alguns celulares. Agora, em tela de toque, quem mostra a lista é o próprio sistema; no computador continua a do navegador.
 - O código do `lista.js` fica dentro do `index.html` (bloco `<script data-toque>`), para o programa continuar em um arquivo só. **Não desfazer.** O Apps Script e a planilha não mudaram.

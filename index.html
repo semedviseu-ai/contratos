@@ -931,7 +931,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 </script>
 <script>'use strict';
 /* Gerador de Contratos — SEMED Viseu (100% offline) */
-const APP_VERSAO='2026.12.29-1';
+const APP_VERSAO='2026.12.29-2';
 const URL_PADRAO='https://script.google.com/macros/s/AKfycbyvxZFWxU69CPv66wHtDU5b0W1dyyNSZiDY54lX-WbNsva2skvNhd9ZgjtZox7EBgR6/exec';
 const LS='semed_contratos_v1';
 const $=(s,r=document)=>r.querySelector(s);
@@ -2567,8 +2567,8 @@ async function sincronizar(manual,completo){
       let usar=true;
       if(rc.conflito&&hashTxt(JSON.stringify(rc.dados))===h){S.sync.cfgRev=rc.rev;S.sync.cfgHash=h;SYNC.cfgConf=false;usar=false}
       else if(rc.conflito){
-        if(manual)usar=confirm('O modelo / valores / dotações / escolas / datas padrão foram alterados NESTE computador e também na planilha compartilhada.\n\nOK = ficar com a versão da planilha (as mudanças de configuração deste computador são descartadas)\nCancelar = enviar a versão deste computador (substitui a da planilha para todos)');
-        else if(!S.sync.ult)usar=true;
+        if(!S.sync.ult)usar=true; /* computador novo: recebe a configuração da planilha, sem perguntar */
+        else if(manual)usar=confirm('O modelo / valores / dotações / escolas / datas padrão foram alterados NESTE computador e também na planilha compartilhada.\n\nOK = ficar com a versão da planilha (as mudanças de configuração deste computador são descartadas)\nCancelar = enviar a versão deste computador (substitui a da planilha para todos)');
         else{usar=false;SYNC.cfgConf=true}
       }
       if(usar){aplicarConfig(rc.dados);S.sync.cfgRev=rc.rev;S.sync.cfgHash=cfgHashAtual();SYNC.cfgConf=false;cfgMsg='recebida'}
