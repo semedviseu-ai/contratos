@@ -2,6 +2,11 @@
 
 Toda conversa anota aqui ao terminar. Regras em `CLAUDE.md`.
 
+## 01/01/2027 · 2027.01.01-1 · ícone novo
+- Ícone novo da série "Ícones dos sistemas da SEMED", pedido do Robson. **Não desfazer.**
+- O `manifest` usa `?v=2` no endereço do ícone para o celular e o computador perceberem a troca. Se trocar o ícone de novo, suba esse número.
+- `icon-maskable-512` é o desenho com margem, para o Android recortar; `icon-180` é o do iPhone, sem transparência. Nada mais mudou.
+
 ## 29/12/2026 14:20 · 2026.12.29-2 · computador novo não mexe na configuração de todos
 - Na primeira sincronização, o computador recebe modelo, valores, dotações e escolas da planilha, sem perguntar. Antes, clicar em Cancelar na pergunta enviava a configuração em branco para todos.
 - **Não desfazer.** O Apps Script e a planilha não mudaram.
